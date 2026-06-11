@@ -3,7 +3,7 @@
 #ifdef ESP32
    #include "esphome/core/preferences.h"
 #else
-   # ERROR: No-no-nooy! Friend, it only for ESP32
+   #error "No-no-nooy! Friend, it only for ESP32"
 #endif
 
 #include <stdarg.h>
@@ -119,7 +119,7 @@ namespace esphome
                   _milk=milk->state;
                   if(_milk<milk->traits.get_min_value()){
                      _milk=milk->traits.get_min_value();
-                  } else if(_volume>milk->traits.get_max_value()){
+                  } else if(_milk>milk->traits.get_max_value()){
                      _milk=milk->traits.get_max_value();
                   }
                }
