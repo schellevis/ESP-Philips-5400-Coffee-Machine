@@ -13,15 +13,16 @@ All materials of this project (firmware, schematics, 3D models, etc.) are provid
 
 ***
 
-Important! To assemble the firmware strictly in ESP Home version 2023.5.0 or 2023.6.0 and no later, as well as specify a specific version of arduino 2.0.9 in the configuration. If you build the firmware in the latest version of ESP Home and use arduino recommended, the coffee machine will not work correctly. We need to rewrite the code. If you want to rewrite the code for the new version of ESPHome and share it, then I will be grateful for your participation. Thank you.
+The component and the example configurations have been updated for current ESPHome releases (tested with ESPHome 2026.5.3, Arduino core 3.x). You no longer need to pin ESPHome 2023.5.0/2023.6.0 or arduino 2.0.9 — just use the recommended framework:
 
 ```
 esp32:
   board: esp32dev
   framework:
     type: arduino
-    version: 2.0.9
 ```
+
+If you are still running an old ESPHome 2023.5.0/2023.6.0 setup, use the previous revision of this repository instead.
 <details>
   <summary>How do I install any version of the ESPHome addon?</summary>
 

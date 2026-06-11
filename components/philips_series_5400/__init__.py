@@ -99,72 +99,75 @@ CONFIG_SCHEMA = cv.COMPONENT_SCHEMA.extend({
     cv.Optional(MESS_93): text_sensor.text_sensor_schema(),
     cv.Optional(TEXT_PRODUCT): text_sensor.text_sensor_schema(icon=ICON_TEXT_PRODUCT),
     #  объем кофе Required
-    cv.Optional(COFFEE_VOL): number.NUMBER_SCHEMA.extend(
+    cv.Optional(COFFEE_VOL): number.number_schema(
+        PhilipsSeries5400Number,
+        icon=ICON_COFFEE_VOL,
+        unit_of_measurement=UNIT_MIL,
+    ).extend(
       {
-        cv.GenerateID(): cv.declare_id(PhilipsSeries5400Number),
         cv.Optional(CONF_VALUE, default=100): cv.positive_int,
         cv.Optional(CONF_MAX_VALUE, default=500): cv.positive_int,
         cv.Optional(CONF_MIN_VALUE, default=20): cv.positive_int,
         cv.Optional(CONF_STEP, default=10): cv.positive_int,
-        cv.Optional(CONF_UNIT_OF_MEASUREMENT, default=UNIT_MIL): str, 
         cv.Optional(CONF_ACCURACY_DECIMALS, default=0): cv.positive_int,
         cv.Optional(CONF_RESTORE_VALUE, default=True): cv.boolean,
-        cv.Optional(CONF_ICON, default=ICON_COFFEE_VOL): cv.icon,
       }
     ),
     #  объем молока
-    cv.Optional(MILK_VOL): number.NUMBER_SCHEMA.extend(
+    cv.Optional(MILK_VOL): number.number_schema(
+        PhilipsSeries5400Number,
+        icon=ICON_MILK_VOL,
+        unit_of_measurement=UNIT_MIL,
+    ).extend(
       {
-        cv.GenerateID(): cv.declare_id(PhilipsSeries5400Number),
         cv.Optional(CONF_VALUE, default=100):cv.positive_int,
         cv.Optional(CONF_MAX_VALUE, default=500): cv.positive_int,
         cv.Optional(CONF_MIN_VALUE, default=40): cv.positive_int,
         cv.Optional(CONF_STEP, default=10): cv.positive_int,
-        cv.Optional(CONF_UNIT_OF_MEASUREMENT, default=UNIT_MIL): str, 
         cv.Optional(CONF_ACCURACY_DECIMALS, default=0): cv.positive_int,
         cv.Optional(CONF_RESTORE_VALUE, default=True): cv.boolean,
-        cv.Optional(CONF_ICON, default=ICON_MILK_VOL): cv.icon,
       }
     ),
     # крепость/помол
-    cv.Optional(STERENGTH): select.SELECT_SCHEMA.extend(
+    cv.Optional(STERENGTH): select.select_schema(
+        PhilipsSeries5400Select,
+        icon=ICON_STERENGTH,
+    ).extend(
         {
-            cv.GenerateID(): cv.declare_id(PhilipsSeries5400Select),
-            cv.Optional(CONF_ICON, default=ICON_STERENGTH): cv.icon,
             cv.Optional(CONF_OPTIONS,default=OPTIONS_STERENGTH):cv.All(
-                cv.ensure_list(cv.string_strict), 
-                cv.Length(min=1), 
+                cv.ensure_list(cv.string_strict),
+                cv.Length(min=1),
             ),
         }
     ),
     # количество чашек
-    cv.Optional(CUPS): select.SELECT_SCHEMA.extend(
+    cv.Optional(CUPS): select.select_schema(
+        PhilipsSeries5400Select,
+        icon=ICON_CUPS,
+    ).extend(
         {
-            cv.GenerateID(): cv.declare_id(PhilipsSeries5400Select),
-            cv.Optional(CONF_ICON, default=ICON_CUPS): cv.icon,
             cv.Optional(CONF_OPTIONS,default=OPTIONS_CUPS):cv.All(
-                cv.ensure_list(cv.string_strict), 
-                cv.Length(min=1), 
+                cv.ensure_list(cv.string_strict),
+                cv.Length(min=1),
             ),
         }
     ),
     # напиток
-    cv.Optional(PRODUCT): select.SELECT_SCHEMA.extend(
+    cv.Optional(PRODUCT): select.select_schema(
+        PhilipsSeries5400Select,
+        icon=ICON_PRODUCT,
+    ).extend(
         {
-            cv.GenerateID(): cv.declare_id(PhilipsSeries5400Select),
-            cv.Optional(CONF_ICON, default=ICON_PRODUCT): cv.icon,
             cv.Optional(CONF_OPTIONS,default=OPTIONS_PRODUCT):cv.All(
-                cv.ensure_list(cv.string_strict), 
+                cv.ensure_list(cv.string_strict),
                 cv.Length(min=1),
             ),
         }
     ),
     # кнопка запуска приготовления
-    cv.Optional(START_KEY): button.BUTTON_SCHEMA.extend(
-        {
-            cv.GenerateID(): cv.declare_id(PhilipsSeries5400Button),
-            cv.Optional(CONF_ICON, default=ICON_START_KEY): cv.icon,
-        }
+    cv.Optional(START_KEY): button.button_schema(
+        PhilipsSeries5400Button,
+        icon=ICON_START_KEY,
     ),
 })
 

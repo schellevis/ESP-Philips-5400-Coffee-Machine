@@ -15,7 +15,6 @@ esp32:
   board: esp32dev
   framework:
     type: arduino
-    version: 2.0.9 #Строго собирать в ESPHome версии 2023.5.0 или 2023.6.0
 
 #Учетные данные Wi-Fi для подключения платы к домашней сети
 wifi:
@@ -43,7 +42,8 @@ logger:
 
 #Обновление по воздуху (OTA)
 ota:
-  password: "esphome"
+  - platform: esphome
+    password: "esphome"
 
 #Enable Home Assistant API
 #Шифрование выключил для снижения нагрузки на ESP
@@ -382,7 +382,7 @@ button:
 
 #Напиток: Каппучино. Зерно: Максимум. Кофе: 60 мл. Молоко: 150 мл.
   - platform: template
-    name: "Капучино Max 60/150ml"
+    name: "Капучино Max 60-150ml"
     icon: mdi:coffee
     on_press:
       - lambda: |-
@@ -393,7 +393,7 @@ button:
 
 #Напиток: Кофе с молоком. Зерно. Крепкий. Кофе: 150 мл. Молоко: 120 мл. 1 чашка
   - platform: template
-    name: "Кофе с молоком Max 150/120ml"
+    name: "Кофе с молоком Max 150-120ml"
     icon: mdi:coffee
     on_press:
       - lambda: |-
@@ -404,7 +404,7 @@ button:
 
 #Напиток: Кофе с молоком. Зерно: Extra Shot. Кофе: 150 мл. Молоко: 150 мл.
   - platform: template
-    name: "Кофе с молоком Extra Shot 150/150ml"
+    name: "Кофе с молоком Extra Shot 150-150ml"
     icon: mdi:coffee
     on_press:
       - lambda: |-

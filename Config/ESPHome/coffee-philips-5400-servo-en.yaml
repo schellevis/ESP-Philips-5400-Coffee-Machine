@@ -17,7 +17,6 @@ esp32:
   board: esp32dev
   framework:
     type: arduino
-    version: 2.0.9 #Strictly collect in ESPHome version 2023.5.0 or 2023.6.0
 
 #Wi-Fi credentials for connecting the board to the home network
 wifi:
@@ -45,7 +44,8 @@ logger:
 
 #Enable OTA
 ota:
-  password: "esphome"
+  - platform: esphome
+    password: "esphome"
 
 #Enable Home Assistant API
 #Encryption turned off to reduce the load on the ESP
@@ -412,7 +412,7 @@ switch:
 #Servo switch with start and end position
   - platform: template
     id: idServoControlSwitch
-    name: Valve open/closed
+    name: Valve open-closed
     icon: mdi:coffee-maker-outline
     optimistic: True
     lambda: !lambda 'return id(idSavedStateValve);'
@@ -526,7 +526,7 @@ button:
 
 #Drink: Cappuccino. Grain: Maximum. Coffee: 60 ml. Milk: 150 ml.
   - platform: template
-    name: "Cappuccino Max 60/150ml"
+    name: "Cappuccino Max 60-150ml"
     icon: mdi:coffee
     on_press:
       - lambda: |-
@@ -537,7 +537,7 @@ button:
 
 #Drink: Coffee with milk. Seed. Strong. Coffee: 150 ml. Milk: 120 ml. 1 cup
   - platform: template
-    name: "Coffee with milk Max 150/120ml"
+    name: "Coffee with milk Max 150-120ml"
     icon: mdi:coffee
     on_press:
       - lambda: |-
@@ -548,7 +548,7 @@ button:
 
 #Drink: Coffee with milk. Grain: Extra Shot. Coffee: 150 ml. Milk: 100 ml.
   - platform: template
-    name: "Coffee with milk Extra Shot 150/100ml"
+    name: "Coffee with milk Extra Shot 150-100ml"
     icon: mdi:coffee
     on_press:
       - lambda: |-
