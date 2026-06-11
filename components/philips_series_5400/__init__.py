@@ -66,14 +66,14 @@ OPTIONS_PRODUCT = [
     "Coffee to go",
     "Black Coffee",
     "Luingo",
-    "Сaffe Crema",
+    "Caffe Crema",
     "Ristretto",
     "Americano",
     "Coffee With Milk",
     "Latte",
     "Milk Coffee to go",
     "Latte Macchiato",
-    "Сappuccino",
+    "Cappuccino",
     "Milk foam",
     "Hot water"
 ]

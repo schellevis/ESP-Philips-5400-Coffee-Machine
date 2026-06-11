@@ -102,7 +102,7 @@ philips_series_5400:
 
 #Coffee Settings
   Coffee_volume: #Coffee volume NUMBER
-    name: Сoffee
+    name: Coffee
     mode: box #slider/box
   Milk_volume: #Milk volume NUMBER
     name: Milk

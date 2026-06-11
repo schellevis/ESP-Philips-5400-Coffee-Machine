@@ -2,7 +2,6 @@
 #include <Arduino.h>
 #include <stdarg.h>
 #include "esphome/core/log.h"
-#include "esphome/core/log.h"
 #include "philips_series_5400.h"
 
 //#define NEED_LOG
@@ -259,7 +258,7 @@ bool PhilipsSeries5400::coffee_decode(const uint8_t* rec, uint8_t* type, uint8_t
 }
 
 void PhilipsSeries5400::coffee_show(uint8_t* data){
-   if(sens_product!=nullptr){ // если есть сенсор текстового отображения напитка
+   if(sens_product!=nullptr && product!=nullptr){ // если есть сенсор текстового отображения напитка и селект напитка
       uint8_t type;
       uint8_t bean;
       uint8_t cup;
@@ -268,19 +267,22 @@ void PhilipsSeries5400::coffee_show(uint8_t* data){
       coffee_decode(data, &type, &bean, &cup, &vol, &milk);
       //ESP_LOGD("DECODE","%d %d %d %d %d",type, bean, cup, vol, milk);
       char buff[20]={0};
-      if(type<(sizeof(CoffePattern)/sizeof(CoffePattern[0]))){
-         std::string show=product->at(type).value(); // название кофе 
+      auto name = product->at(type);
+      if(type<(sizeof(CoffePattern)/sizeof(CoffePattern[0])) && name.has_value()){
+         std::string show=name.value(); // название кофе
          sprintf(buff," %u ml.", vol); //объем
          show = show + buff;
          if(milk){// объем молока
-            sprintf(buff,", milk %u ml.", milk); 
+            sprintf(buff,", milk %u ml.", milk);
             show = show + buff;
          }
-         if(cups!=0){ // количество чашек
-            show = show + ", " + cups->at(cup).value();
-         } 
-         if(type<12){ // помол имеет смвсл только у кофе
-            show = show + ", " + grind->at(bean).value();
+         if(cups!=nullptr){ // количество чашек
+            auto opt = cups->at(cup);
+            if(opt.has_value()){show = show + ", " + opt.value();}
+         }
+         if(type<12 && grind!=nullptr){ // помол имеет смвсл только у кофе
+            auto opt = grind->at(bean);
+            if(opt.has_value()){show = show + ", " + opt.value();}
          }
          sens_product->publish_state(show);
       } else {
@@ -393,16 +395,31 @@ void PhilipsSeries5400::reStore(){
    if(_need_store){
       if(storage.load(&stored_data)==1){// читаем все пресеты из флеша
          ESP_LOGD(TAG,"Load preset from FLASH");
-         volume->publish_state(stored_data.volume);
-         milk->publish_state(stored_data.milk);
-         cups->publish_state(cups->at(stored_data.cups).value());
-         grind->publish_state(grind->at(stored_data.grind).value());
-         product->publish_state(product->at(stored_data.product).value());
-         
+         if(volume!=nullptr){
+            float val=stored_data.volume;
+            if(val<volume->traits.get_min_value()){val=volume->traits.get_min_value();}
+            else if(val>volume->traits.get_max_value()){val=volume->traits.get_max_value();}
+            volume->publish_state(val);
+         }
+         if(milk!=nullptr){
+            float val=stored_data.milk;
+            if(val<milk->traits.get_min_value()){val=milk->traits.get_min_value();}
+            else if(val>milk->traits.get_max_value()){val=milk->traits.get_max_value();}
+            milk->publish_state(val);
+         }
+         if(cups!=nullptr && cups->at(stored_data.cups).has_value()){
+            cups->publish_state((size_t)stored_data.cups);
+         }
+         if(grind!=nullptr && grind->at(stored_data.grind).has_value()){
+            grind->publish_state((size_t)stored_data.grind);
+         }
+         if(product!=nullptr && product->at(stored_data.product).has_value()){
+            product->publish_state((size_t)stored_data.product);
+         }
       } else {
-         ESP_LOGE(TAG,"Load preset from FLASH - ERROR"); 
+         ESP_LOGE(TAG,"Load preset from FLASH - ERROR");
       }
-   }      
+   }
 }
 
 void PhilipsSeries5400::setup(){
@@ -506,7 +523,7 @@ void PhilipsSeries5400::loop() {
                             pubStat(21);   //"Вода есть","Вставлен","Зерна есть","Выберите напиток","Пустой";                  
                          } else if(buffer_displ[6]==0x0C){
                             if     (buffer_displ[7]==0x01){pubStat(8);} //"Наслаждайтесь"
-                            else if(buffer_displ[7]==0x02){pubStat(15);} //"Что-то (07 0C 02)"
+                            else if(buffer_displ[7]==0x02){pubStat(16);} //"Что-то (07 0C 02)"
                          } else if(buffer_displ[6]==0x07){                    
                             if     (buffer_displ[7]==0x0E){pubStat(9);} //"Нагрев воды"
                             else if(buffer_displ[7]==0x0D){pubStat(10);} //"Перемалываем зерна"
@@ -542,9 +559,9 @@ void PhilipsSeries5400::loop() {
                          } else if(buffer_displ[10]==0x01){ pubStat(37);} // "Статус2 0x01"
                          // если подключен сенсор печати пакета b5, то публикуем его
                          if(sens_b5!=nullptr){ pubMess(sens_b5, buffer_displ, count_displ);}
-                      } else { //AA:AA:AA:Bx "Все остальные Bx" 
+                      } else { //AA:AA:AA:Bx "Все остальные Bx"
                          // если подключен сенсор печати пакета ba, то публикуем его
-                         if(sens_ba!=nullptr){ pubMess(sens_b0, buffer_displ, count_displ);}
+                         if(sens_ba!=nullptr){ pubMess(sens_ba, buffer_displ, count_displ);}
                       }
                    }
                 } else { // все остальное
