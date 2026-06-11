@@ -6,7 +6,6 @@
    # ERROR: No-no-nooy! Friend, it only for ESP32
 #endif
 
-#include "esphome.h"
 #include <stdarg.h>
 #include "esphome/core/log.h"
 #include "esphome/core/helpers.h"
@@ -54,18 +53,18 @@ namespace esphome
 
         class PhilipsSeries5400Select : public esphome::select::Select, public esphome::Parented<PhilipsSeries5400> {
             protected:
-            void control(const std::string &value) override{
-                this->state_callback_.call(value, 0);
+            void control(size_t index) override{
+                this->publish_state(index);
             }
-            friend class PhilipsSeries5400;   
+            friend class PhilipsSeries5400;
         };
 
         class PhilipsSeries5400Number : public esphome::number::Number, public esphome::Parented<PhilipsSeries5400> {
             protected:
             void control(float value) override{
-                this->state_callback_.call(value);
+                this->publish_state(value);
             }
-            friend class PhilipsSeries5400;   
+            friend class PhilipsSeries5400;
         };
 
         class PhilipsSeries5400 : public Sensor, public esphome::Component
@@ -128,41 +127,32 @@ namespace esphome
             }   
             void set_grind_select(PhilipsSeries5400Select *sel){  // помол/крепость
                grind = sel;
-               grind->add_on_state_callback([this](std::string payload, size_t num) {
-                  _grind = grind->index_of(payload).value();
+               grind->add_on_state_callback([this](size_t index) {
+                  _grind = index;
                   //ESP_LOGD(TAG,"Set grind to %d", _grind);
                   coffee_test_validate();
                });
-               _grind=grind->active_index().has_value();
-               if(isnan(_grind)){
-                  _grind=0;
-               }
+               _grind=grind->active_index().value_or(0);
                grind->publish_state(grind->at(_grind).value());
             }
             void set_cups_select(PhilipsSeries5400Select *sel){  // количество чашек
                cups = sel;
-               cups->add_on_state_callback([this](std::string payload, size_t num) {
-                  _cups = cups->index_of(payload).value();
+               cups->add_on_state_callback([this](size_t index) {
+                  _cups = index;
                   //ESP_LOGD(TAG,"Set cups to %d", _cups);
                   coffee_test_validate();
                });
-               _cups=cups->active_index().has_value();
-               if(isnan(_cups)){
-                  _cups=0;
-               }
+               _cups=cups->active_index().value_or(0);
                cups->publish_state(cups->at(_cups).value());
             }
             void set_product_select(PhilipsSeries5400Select *sel){  // напиток
                product = sel;
-               product->add_on_state_callback([this](std::string payload, size_t num) {
-                  _product = product->index_of(payload).value();
-                  //ESP_LOGD(TAG,"Set product to %s (%d)", payload.c_str(), _product);
+               product->add_on_state_callback([this](size_t index) {
+                  _product = index;
+                  //ESP_LOGD(TAG,"Set product to %s (%d)", product->option_at(index), _product);
                   coffee_test_validate();
                });
-               _product=product->active_index().has_value();
-               if(isnan(_product)){
-                  _product=0;
-               }
+               _product=product->active_index().value_or(0);
                product->publish_state(product->at(_product).value());
             }
             void set_start_button(PhilipsSeries5400Button *key){ // кнопка запуска приготовления кофе
